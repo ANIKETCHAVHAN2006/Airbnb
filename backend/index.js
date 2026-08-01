@@ -14,9 +14,15 @@ let app = express()
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-    origin:"https://airbnb-fqlp.onrender.com",
-    credentials:true
-}))
+    origin: function (origin, callback) {
+        if (!origin || origin.includes("localhost") || origin.includes("onrender.com")) {
+            callback(null, true);
+        } else {
+            callback(null, true);
+        }
+    },
+    credentials: true
+}));
 
 app.use("/api/auth", authRouter)
 app.use("/api/user", userRouter)
