@@ -8,14 +8,23 @@ import cors from "cors"
 import userRouter from "./routes/user.route.js"
 import listingRouter from "./routes/listing.route.js"
 import bookingRouter from "./routes/booking.route.js"
+import path from "path"
+import fs from "fs"
+
 let port = process.env.PORT || 6000
 
 let app = express()
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-    origin:"http://localhost:5173",
-    credentials:true
+    origin: function (origin, callback) {
+        if (!origin || process.env.NODE_ENV === "production" || origin.includes("localhost") || origin.includes("onrender.com")) {
+            callback(null, true)
+        } else {
+            callback(null, true)
+        }
+    },
+    credentials: true
 }))
 
 app.use("/api/auth", authRouter)
@@ -23,7 +32,19 @@ app.use("/api/user", userRouter)
 app.use("/api/listing", listingRouter)
 app.use("/api/booking", bookingRouter)
 
-app.listen(port,()=>{
+const __dirname = path.resolve()
+const frontendDistPath = fs.existsSync(path.join(__dirname, "frontend/dist"))
+    ? path.join(__dirname, "frontend/dist")
+    : path.join(__dirname, "../frontend/dist")
+
+if (fs.existsSync(frontendDistPath)) {
+    app.use(express.static(frontendDistPath))
+    app.get("*", (req, res) => {
+        res.sendFile(path.join(frontendDistPath, "index.html"))
+    })
+}
+
+app.listen(port, () => {
     connectDb()
-    console.log("server started")
+    console.log(`Server started on port ${port}`)
 })

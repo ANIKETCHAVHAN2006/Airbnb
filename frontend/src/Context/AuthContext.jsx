@@ -2,7 +2,7 @@ import React, { createContext, useState } from 'react'
 export const authDataContext = createContext()
 
 function AuthContext({children}) {
-    let serverUrl = "http://localhost:8000"
+    let serverUrl = import.meta.env.VITE_SERVER_URL || (window.location.hostname === "localhost" ? "http://localhost:8000" : "https://airbnb-backend-coey.onrender.com")
 
     let [loading,setLoading]=useState(false)
 
@@ -19,3 +19,4 @@ function AuthContext({children}) {
 }
 
 export default AuthContext
+
