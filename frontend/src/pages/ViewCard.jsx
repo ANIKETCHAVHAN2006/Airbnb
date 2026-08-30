@@ -130,7 +130,7 @@ function ViewCard() {
         if (!cardDetails) return null;
 
   return (
-        <div className='w-[100%] h-[100vh] bg-[white] flex items-center justify-center gap-[10px] flex-col overflow-auto relative py-[40px]'>
+        <div className='w-full min-h-screen bg-white flex items-center justify-start gap-[20px] flex-col overflow-y-auto relative py-[40px] pb-[80px]'>
                 <div className='w-[50px] h-[50px] bg-[red] cursor-pointer absolute top-[5%] left-[20px] rounded-[50%] flex items-center justify-center z-50' onClick={()=>navigate("/")}><FaArrowLeft className='w-[25px] h-[25px] text-[white]'/></div>
         
                 <div className='w-[95%] flex items-start justify-start text-[25px] md:w-[80%] mb-[10px]'>
