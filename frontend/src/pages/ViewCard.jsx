@@ -9,6 +9,7 @@ import { authDataContext } from '../Context/AuthContext';
 import { FaStar } from 'react-icons/fa6';
 import { bookingDataContext } from '../Context/BookingContext';
 import { toast } from 'react-toastify';
+import LocationMap from '../Component/LocationMap';
 
 function ViewCard() {
     let navigate = useNavigate()
@@ -16,18 +17,18 @@ function ViewCard() {
     let {userData} = useContext(userDataContext)
     let [updatePopUp,setUpdatePopUp]= useState(false)
     let [bookingPopUp,setBookingPopUp]= useState(false)
-    let [title,setTitle] = useState(cardDetails.title)
-       let [description,setDescription] = useState(cardDetails.description)
-       let [backEndImage1,setBackEndImage1] = useState(null)
-       let [backEndImage2,setBackEndImage2] = useState(null)
-       let [backEndImage3,setBackEndImage3] = useState(null)
-       let [rent,setRent] = useState(cardDetails.rent)
-       let [city,setCity] = useState(cardDetails.city)
-       let [landmark,setLandmark] = useState(cardDetails.landmark)
-       let {serverUrl} = useContext(authDataContext)
-       let {updating,setUpdating} = useContext(listingDataContext)       
-       let {deleting,setDeleting} = useContext(listingDataContext)
-       let [minDate,setMinDate] = useState("")
+    let [title,setTitle] = useState(cardDetails?.title || "")
+    let [description,setDescription] = useState(cardDetails?.description || "")
+    let [backEndImage1,setBackEndImage1] = useState(null)
+    let [backEndImage2,setBackEndImage2] = useState(null)
+    let [backEndImage3,setBackEndImage3] = useState(null)
+    let [rent,setRent] = useState(cardDetails?.rent || "")
+    let [city,setCity] = useState(cardDetails?.city || "")
+    let [landmark,setLandmark] = useState(cardDetails?.landmark || "")
+    let {serverUrl} = useContext(authDataContext)
+    let {updating,setUpdating} = useContext(listingDataContext)       
+    let {deleting,setDeleting} = useContext(listingDataContext)
+    let [minDate,setMinDate] = useState("")
 
        let {checkIn,setCheckIn,
         checkOut,setCheckOut,
@@ -121,44 +122,59 @@ function ViewCard() {
         useEffect(()=>{
             let today=new Date().toISOString().split(`T`)[0]
             setMinDate(today)
-        },[])
+            if (!cardDetails) {
+                navigate("/")
+            }
+        },[cardDetails, navigate])
 
+        if (!cardDetails) return null;
 
   return (
-        <div className='w-[100%] h-[100vh] bg-[white] flex items-center justify-center gap-[10px] flex-col overflow-auto relative'>
-                <div className='w-[50px] h-[50px] bg-[red] cursor-pointer absolute top-[5%] left-[20px] rounded-[50%] flex items-center justify-center' onClick={()=>navigate("/")}><FaArrowLeft className='w-[25px] h-[25px] text-[white]'/></div>
+        <div className='w-[100%] h-[100vh] bg-[white] flex items-center justify-center gap-[10px] flex-col overflow-auto relative py-[40px]'>
+                <div className='w-[50px] h-[50px] bg-[red] cursor-pointer absolute top-[5%] left-[20px] rounded-[50%] flex items-center justify-center z-50' onClick={()=>navigate("/")}><FaArrowLeft className='w-[25px] h-[25px] text-[white]'/></div>
         
                 <div className='w-[95%] flex items-start justify-start text-[25px] md:w-[80%] mb-[10px]'>
-                    <h1 className='text-[20px] text-[#272727] md:text-[30px] text-ellipsis text-nowrap overflow-hidden px-[70px] md:px-[0px]'>
+                    <h1 className='text-[20px] text-[#272727] md:text-[30px] text-ellipsis text-nowrap overflow-hidden px-[70px] md:px-[0px] font-bold'>
                         {`In ${cardDetails.landmark.toUpperCase()} , ${cardDetails.city.toUpperCase()}`}
                     </h1>
                 </div>
         
-                <div className='w-[95%] h-[400px] flex items-center justify-center flex-col md:w-[80%] md:flex-row'>
+                <div className='w-[95%] h-[400px] flex items-center justify-center flex-col md:w-[80%] md:flex-row shadow-sm rounded-xl overflow-hidden'>
                     <div className='w-[100%] h-[65%] md:w-[70%] md:h-[100%] overflow-hidden flex items-center justify-center border-[2px] border-[white]'>
-                        <img src={cardDetails.image1} alt="" className='w-[100%]' />
+                        <img src={cardDetails.image1} alt="" className='w-[100%] h-[100%] object-cover' />
                     </div>
                     <div className='w-[100%] h-[30%] flex items-center justify-center md:w-[30%] md:h-[100%] md:flex-col bg-[black]'>
                         <div className='w-[100%] h-[100%] overflow-hidden flex items-center justify-center border-[2px] border-[white]'>
-                            <img src={cardDetails.image2} alt="" className='w-[100%]' />
+                            <img src={cardDetails.image2} alt="" className='w-[100%] h-[100%] object-cover' />
                         </div>
                         <div className='w-[100%] h-[100%] overflow-hidden flex items-center justify-center border-[2px] border-[white]'>
-                            <img src={cardDetails.image3} alt="" className='w-[100%]' />
+                            <img src={cardDetails.image3} alt="" className='w-[100%] h-[100%] object-cover' />
                         </div>
                     </div>
                 </div>
-                <div className='w-[95%] flex items-start justify-start text-[18px] md:w-[80%] md:text-[25px]'>{`${cardDetails.title.toUpperCase()} , ${cardDetails.category.toUpperCase()} , ${cardDetails.landmark.toUpperCase()}`}</div>
+                <div className='w-[95%] flex items-start justify-start text-[18px] md:w-[80%] md:text-[25px] font-semibold mt-2'>{`${cardDetails.title.toUpperCase()} , ${cardDetails.category.toUpperCase()} , ${cardDetails.landmark.toUpperCase()}`}</div>
                 <div className='w-[95%] flex items-start justify-start text-[18px] md:w-[80%] md:text-[25px] text-gray-800'>{`${cardDetails.description}`}</div>
-                <div className='w-[95%] flex items-start justify-start text-[18px] md:w-[80%] md:text-[25px]'>{`Rs.${cardDetails.rent}/day`}</div>
+                <div className='w-[95%] flex items-start justify-start text-[18px] md:w-[80%] md:text-[25px] font-bold text-red-500'>{`Rs.${cardDetails.rent}/day`}</div>
         
-                <div className='w-[95%] h-[50px] flex flex-wrap items-center justify-start px-[110px]'>
-                    {cardDetails.host == userData._id && <button className='px-[30px] py-[10px] bg-[red] text-[white] text-[18px] md:px-[100px] rounded-lg text-nowrap' onClick={()=>setUpdatePopUp(prev => !prev)}>
+                <div className='w-[95%] flex flex-wrap items-center justify-start md:w-[80%] my-2'>
+                    {cardDetails.host == userData?._id && <button className='px-[30px] py-[10px] bg-[red] text-[white] text-[18px] md:px-[100px] rounded-lg text-nowrap shadow-md hover:bg-red-600 transition' onClick={()=>setUpdatePopUp(prev => !prev)}>
                         Edit listing
                     </button>}
-                    {cardDetails.host != userData._id && <button className='px-[30px] py-[10px] bg-[red] text-[white] text-[18px] md:px-[100px] rounded-lg text-nowrap'  onClick={()=>setBookingPopUp(prev => !prev)}>
+                    {cardDetails.host != userData?._id && <button className='px-[30px] py-[10px] bg-[red] text-[white] text-[18px] md:px-[100px] rounded-lg text-nowrap shadow-md hover:bg-red-600 transition'  onClick={()=>setBookingPopUp(prev => !prev)}>
                     Reserve
                     </button>}
                 </div>
+
+                {/* Map with location of specified place from mapcn.dev */}
+                <LocationMap 
+                    landmark={cardDetails.landmark}
+                    city={cardDetails.city}
+                    title={cardDetails.title}
+                    rent={cardDetails.rent}
+                    category={cardDetails.category}
+                    ratings={cardDetails.ratings}
+                    image1={cardDetails.image1}
+                />
 
                 {/* Update Listing Page */}
 
